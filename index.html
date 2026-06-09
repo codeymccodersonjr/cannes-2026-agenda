@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cannes 2026 Agenda — P&G</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f8f6;color:#1a1a1a;font-size:14px}
+.app{max-width:960px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.hdr{padding:1.25rem 0 1rem;border-bottom:1px solid #e0e0e0;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.hdr-left h1{font-size:20px;font-weight:600;color:#1a1a1a}
+.hdr-left p{font-size:12px;color:#666;margin-top:3px}
+.sync-status{font-size:11px;color:#888;display:flex;align-items:center;gap:5px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sync-dot.ok{background:#3a7d44}
+.sync-dot.err{background:#c0392b}
+.sync-dot.loading{background:#e67e22;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:1.25rem}
+.stat{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:10px 14px}
+.stat-n{font-size:24px;font-weight:600;color:#1a1a1a;line-height:1}
+.stat-l{font-size:11px;color:#888;margin-top:3px}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.ctrl-label{font-size:11px;color:#888;font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.fb{font-size:12px;padding:4px 10px;border:1px solid #ddd;border-radius:16px;background:#fff;color:#555;cursor:pointer;white-space:nowrap;transition:all .12s}
+.fb:hover{border-color:#999;color:#1a1a1a}
+.fb.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.search-wrap{position:relative;flex:1;min-width:160px;max-width:260px}
+.search-wrap input{width:100%;padding:5px 10px 5px 30px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;font-size:13px;outline:none}
+.search-wrap input:focus{border-color:#999}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#aaa;font-size:13px;pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.li{display:flex;align-items:center;gap:4px;font-size:11px;color:#666}
+.lb{width:12px;height:3px;border-radius:2px;flex-shrink:0}
+.day-grp{margin-bottom:1.5rem}
+.day-hdr{font-size:11px;font-weight:600;letter-spacing:.06em;color:#888;text-transform:uppercase;padding:0 0 7px;border-bottom:1px solid #e8e8e8;margin-bottom:8px}
+.ecard{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:11px 13px;margin-bottom:5px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;transition:border-color .12s;border-left:3px solid transparent}
+.ecard:hover{border-color:#ccc;border-left-color:transparent}
+.ecard.rec{border-left-color:#185FA5}
+.ecard.rec:hover{border-color:#ccc;border-left-color:#185FA5}
+.ecard.conflict{border-left-color:#c0392b}
+.ecard.conflict:hover{border-color:#ccc;border-left-color:#c0392b}
+.emeta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.etime{font-size:11px;font-weight:600;color:#1a1a1a;background:#f0f0f0;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.etitle{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:3px;line-height:1.4}
+.eloc{font-size:11px;color:#888;display:flex;align-items:center;gap:3px}
+.enote{font-size:11px;color:#666;margin-top:4px;line-height:1.5;font-style:italic}
+.econflict{font-size:11px;color:#c0392b;margin-top:3px;display:flex;align-items:center;gap:3px}
+.badge{font-size:10px;font-weight:500;padding:1px 6px;border-radius:10px;white-space:nowrap}
+.b-pg{background:#fde8e8;color:#8b1a1a}
+.b-palais{background:#e8f0fd;color:#1a3a8b}
+.b-offsite{background:#e8f5ea;color:#1a5c2a}
+.b-creator{background:#f0e8fd;color:#4a1a8b}
+.b-bi{background:#fdf3e8;color:#7a3a00}
+.b-rec{background:#e8f0fd;color:#185FA5;border:1px solid #185FA5}
+.b-conflict{background:#fde8e8;color:#8b1a1a}
+.va{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:64px}
+.vbtn{display:flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid #ddd;border-radius:16px;background:#f8f8f8;cursor:pointer;font-size:13px;color:#1a1a1a;transition:all .12s;white-space:nowrap;font-family:inherit}
+.vbtn:hover{border-color:#999;background:#f0f0f0}
+.vbtn.v{background:#e8f5ea;border-color:#3a7d44;color:#1a5c2a}
+.vbtn:disabled{opacity:.5;cursor:default}
+.vc{font-weight:600}
+.reg{font-size:9px;color:#aaa;text-align:right;line-height:1.3;max-width:64px;margin-top:2px}
+.empty{color:#888;font-size:13px;padding:2rem 0;text-align:center}
+.error-bar{background:#fde8e8;border:1px solid #f5c0c0;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:12px;color:#8b1a1a;display:none}
+.error-bar.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-left">
+      <h1>Cannes 2026 Agenda</h1>
+      <p>Raise your hand for events you plan to attend. P&amp;G team only.</p>
+    </div>
+    <div class="sync-status">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span id="sync-label">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="error-bar" id="error-bar"></div>
+  <div class="stats" id="stats">
+    <div class="stat"><div class="stat-n">—</div><div class="stat-l">Total events</div></div>
+    <div class="stat"><div class="stat-n" id="stat-votes">—</div><div class="stat-l">Hands raised</div></div>
+    <div class="stat"><div class="stat-n" id="stat-mine">—</div><div class="stat-l">Your hand raised</div></div>
+    <div class="stat"><div class="stat-n" id="stat-top" style="font-size:13px;padding-top:5px">—</div><div class="stat-l">Most popular</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="li"><span class="lb" style="background:#185FA5;height:12px;width:3px;border-radius:2px"></span>Blue border = recommended</span>
+    <span class="li"><span class="lb" style="background:#c0392b;height:12px;width:3px;border-radius:2px"></span>Red border = known conflict</span>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="search" placeholder="Search events…" aria-label="Search events">
+    </div>
+  </div>
+  <div class="controls">
+    <span class="ctrl-label">Day:</span>
+    <button class="fb on" data-d="all">All</button>
+    <button class="fb" data-d="mon">Mon 22</button>
+    <button class="fb" data-d="tue">Tue 23</button>
+    <button class="fb" data-d="wed">Wed 24</button>
+    <button class="fb" data-d="thu">Thu 25</button>
+    <button class="fb" data-d="fri">Fri 26</button>
+  </div>
+  <div class="controls">
+    <span class="ctrl-label">Type:</span>
+    <button class="fb on" data-t="all">All</button>
+    <button class="fb" data-t="pg">P&amp;G</button>
+    <button class="fb" data-t="palais">Palais</button>
+    <button class="fb" data-t="offsite">Off-site</button>
+    <button class="fb" data-t="creator">Creator</button>
+    <button class="fb" data-t="bi">Brand Innovators</button>
+    <button class="fb" data-t="rec">Recommended</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const BIN_ID = "6a278ba0f5f4af5e29cf4295";
+const MASTER_KEY = "$2a$10$/zK4YZkYXv/XHDGkUG54/OGnDxstmxpl6aiQauySPxNoCzsZ/WMTC";
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+// ============================================================
+// EVENT DATA
+// ============================================================
+const EVENTS = [
+  {id:"mon_marcondes",d:"mon",dl:"Monday 22 June",t:"10:30",title:"AB InBev: Creative Marketer of the Year — Marcel Marcondes",loc:"Lumiere Theatre, The Palais",type:"palais",rec:true,note:"Solo keynote from AB InBev's global CMO on emotional brand building at scale."},
+  {id:"mon_cmo_spotlight",d:"mon",dl:"Monday 22 June",t:"10:30",title:"CMOs in the Spotlight: Klarna, Snap, Airwallex",loc:"Rotonde Stage, Rotonde",type:"palais",note:"CMO panel covering growth, brand and performance across fast-scaling companies."},
+  {id:"mon_susan_credle",d:"mon",dl:"Monday 22 June",t:"11:15",title:"Lion of St Mark Seminar — Susan Credle, FCB",loc:"Debussy Theatre, The Palais",type:"palais",note:"FCB's former global CCO on sustained creative excellence over a career."},
+  {id:"mon_intelligence_age",d:"mon",dl:"Monday 22 June",t:"11:45",title:"Making Things That Make Things: A Playbook for the Intelligence Age — R/GA",loc:"Rotonde Stage, Rotonde",type:"palais",note:"R/GA on building creative systems in an AI-native agency model."},
+  {id:"mon_openai",d:"mon",dl:"Monday 22 June",t:"11:45",title:"Advertising in the Age of AI — OpenAI",loc:"Debussy Theatre, The Palais",type:"palais",note:"OpenAI's Chief Revenue Officer on how AI is reshaping advertising formats."},
+  {id:"mon_maladies",d:"mon",dl:"Monday 22 June",t:"12:00",title:"Diagnosis & Cure: Modern Marketing Maladies — LIONS Advisory",loc:"Basement Stage, The Palais",type:"palais",note:"LIONS Advisory on the most common strategic failures in modern marketing."},
+  {id:"mon_eddy_cue",d:"mon",dl:"Monday 22 June",t:"12:15",title:"Eddy Cue: Entertainment Person of the Year — Apple",loc:"Lumiere Theatre, The Palais",type:"palais",note:"Apple SVP of Services in conversation with Jerry Bruckheimer on content and culture."},
+  {id:"mon_heineken_asia",d:"mon",dl:"Monday 22 June",t:"12:15",title:"Brewing Connection: How Heineken Refreshes Social Life in Asia",loc:"The Forum, Rotonde",type:"palais",note:"Heineken on building social relevance in Asian markets through community-first content."},
+  {id:"mon_china_inside_out",d:"mon",dl:"Monday 22 June",t:"12:45",title:"From Local to Global: China Inside Out — BYD & S4 Capital",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Sir Martin Sorrell and BYD on China's creative export and what global brands can learn."},
+  {id:"mon_stop_listening",d:"mon",dl:"Monday 22 June",t:"13:00",title:"Stop Listening to the Customer. Build Brands That Last Forever.",loc:"Basement Stage, The Palais",type:"palais",note:"Thinkerbell and Vacation Inc. on why too much consumer research kills distinctiveness."},
+  {id:"mon_cultural_curiosity",d:"mon",dl:"Monday 22 June",t:"13:30",title:"Cultural Curiosity: Three Minutes. Three Slides. Three Signals.",loc:"The Terrace, The Palais",type:"palais",note:"Pinterest, Salmon Labs, RADAR on live cultural signals marketers are underreading."},
+  {id:"mon_creativity_win",d:"mon",dl:"Monday 22 June",t:"13:45",title:"Creative Impact Unpacked: Can Creativity Win Models as well as Minds?",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"Tom Roach and INSEAD on whether LLMs respond to creative quality — the dual-audience problem for AI-mediated consumer journeys."},
+  {id:"mon_kc_sides",d:"mon",dl:"Monday 22 June",t:"14:00",title:"What I Learnt Changing Sides in Advertising — Kimberly-Clark",loc:"Basement Stage, The Palais",type:"palais",note:"Kimberly-Clark's global CCO (formerly BBDO) on how clients truly evaluate creative ideas."},
+  {id:"mon_delegate_kickoff",d:"mon",dl:"Monday 22 June",t:"14:00",title:"Cannes 2026 Delegate Kick Off",loc:"Brand Village",type:"pg",note:"P&G delegate kick-off. All attendees."},
+  {id:"mon_effectiveness",d:"mon",dl:"Monday 22 June",t:"14:30",title:"Effectiveness Decoded: Outsmart to Outlast — Effie",loc:"The Forum, Rotonde",type:"palais",rec:true,conflict:"Overlaps with How to Thrive at 14:45",note:"Effie-winning brands eos and IKEA on sustaining effectiveness as you scale. Analysis across 130 markets."},
+  {id:"mon_more_less",d:"mon",dl:"Monday 22 June",t:"14:45",title:"How to Thrive in the Age of 'More with Less' — WARC",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,conflict:"Overlaps with Effectiveness Decoded at 14:30",note:"WARC on shifting from efficiency-first to effectiveness when budgets are tight. Messaging for the C-suite."},
+  {id:"mon_ritson_sharp",d:"mon",dl:"Monday 22 June",t:"15:30",title:"Five Marketing Truths We Can Actually Agree On — Ritson & Sharp",loc:"Debussy Theatre, The Palais",type:"palais",rec:true,note:"First time Ritson and Sharp share a stage at Cannes. Two-person debate on core effectiveness principles."},
+  {id:"mon_africa_creative",d:"mon",dl:"Monday 22 June",t:"17:00",title:"Inside One of the World's Most Creative Industries: Brazilian Carnival",loc:"The Forum, Rotonde",type:"palais",note:"Africa Creative on structural creativity behind Brazilian Carnival and what brands can adopt."},
+  {id:"mon_delegate_connect",d:"mon",dl:"Monday 22 June",t:"17:30",title:"Cannes 2026 Daily Delegate Connect",loc:"Audi B, The Palais",type:"pg",note:"P&G daily team debrief."},
+  {id:"mon_awards",d:"mon",dl:"Monday 22 June",t:"19:00",title:"Monday Awards Ceremony",loc:"Lumiere Theatre, The Palais",type:"pg",note:"P&G delegate commitment."},
+
+  {id:"tue_unilever_personal",d:"tue",dl:"Tuesday 23 June",t:"09:30",title:"Unilever Personal Care: Rani Al Hajji & Afke van de Klashorst — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",rec:true,note:"Unilever Personal Care on scaling creator investment 120% and building the 800-creator Food Influencers Network."},
+  {id:"tue_pepsi_bi",d:"tue",dl:"Tuesday 23 June",t:"10:00",title:"Fireside: Mark Kirkham, PepsiCo CMO — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",note:"PepsiCo CMO on brand strategy, cultural moments and the role of performance in the mix."},
+  {id:"tue_oprah",d:"tue",dl:"Tuesday 23 June",t:"10:00",title:"The Cannes LionHeart Seminar — Oprah Winfrey",loc:"Lumiere Theatre, The Palais",type:"palais",note:"Oprah in conversation with Cannes Lions Chairman Phil Thomas."},
+  {id:"tue_cmo_kraft",d:"tue",dl:"Tuesday 23 June",t:"10:30",title:"CMOs in the Spotlight: Kraft Heinz, L'Oreal, McDonald's",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Three major brand CMOs on creativity, culture and commerce in 2026."},
+  {id:"tue_sharkninja",d:"tue",dl:"Tuesday 23 June",t:"10:25",title:"Building Fandom Through Technology & Experiences — SharkNinja & Heineken USA",loc:"Brand Innovators Beach Stage",type:"bi",note:"SharkNinja and Heineken on building product fandom and community beyond traditional advertising."},
+  {id:"tue_creators_commerce_bi",d:"tue",dl:"Tuesday 23 June",t:"10:30",title:"Building Iconic Brands Through Authentic Partnerships: Creators to Commerce — Brand Innovators",loc:"Brand Innovators Showcase Stage",type:"bi",rec:true,note:"Microsoft, Estee Lauder, Pernod Ricard on long-term creator commerce program structures and briefing governance."},
+  {id:"tue_elf",d:"tue",dl:"Tuesday 23 June",t:"11:45",title:"Is There Something in the Water at e.l.f. Beauty?",loc:"Rotonde Stage, Rotonde",type:"palais",note:"e.l.f. Beauty CEO and CMO with Marcus Collins on how a challenger brand punches above its weight creatively."},
+  {id:"tue_creator_speed",d:"tue",dl:"Tuesday 23 June",t:"11:00",title:"Creator Speed Dating: Brunch Edition — Dentsu Beach",loc:"Dentsu Beach House",type:"offsite",rec:true,note:"Structured 1:1 conversations pairing brands with creators. Best active scouting format of the week."},
+  {id:"tue_storytelling_wins",d:"tue",dl:"Tuesday 23 June",t:"11:50",title:"Storytelling that Wins Culture — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",rec:true,note:"Mars (Sarah Reinecke, VP Salty & Global Brands) and Marriott on content that breaks through culture."},
+  {id:"tue_pg_pritchard",d:"tue",dl:"Tuesday 23 June",t:"14:30",title:"P&G — Robots Can't Build Brands: The New S-Curve of Creative Transformation — Marc Pritchard",loc:"Lumiere Theatre, The Palais",type:"pg",rec:true,note:"P&G Chief Brand Officer solo keynote on AI and the future of brand building."},
+  {id:"tue_scratch_budget",d:"tue",dl:"Tuesday 23 June",t:"14:00",title:"How I Make Big-Feeling Ads with Small Budgets — Grace Wells",loc:"Creators Stage, The Palais",type:"creator",note:"Creator solo talk: producing elevated content with minimal setup. Practical production principles."},
+  {id:"tue_sticking_point",d:"tue",dl:"Tuesday 23 June",t:"15:10",title:"The Sticking Point: A McDonald's × Minecraft Story",loc:"Le Majestic Hotel (Strategy Summit)",type:"offsite",note:"McDonald's and Mojang on how the Minecraft collaboration was built and why it worked."},
+  {id:"tue_later_tiktok",d:"tue",dl:"Tuesday 23 June",t:"15:00",title:"Later Lounge: TikTok Global Content Leadership Fireside",loc:"Later Lounge (between Carlton and Martinez)",type:"offsite",rec:true,note:"Register via Later Lounge. TikTok on creator strategy and brand content governance at scale."},
+  {id:"tue_coach",d:"tue",dl:"Tuesday 23 June",t:"15:15",title:"Inside Coach's Playbook: Turning a Product into a Cultural Platform",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Coach CMO on repositioning a legacy brand through cultural relevance and creator community."},
+  {id:"tue_storytelling_scroll",d:"tue",dl:"Tuesday 23 June",t:"14:30",title:"Storytelling in the Scroll Era — Brand Innovators",loc:"Brand Innovators Showcase Stage",type:"bi",rec:true,note:"Mars (Fabio Ruffet, VP Brands & Content), Dick's, Target on content built for the scroll."},
+  {id:"tue_balancing_legacy",d:"tue",dl:"Tuesday 23 June",t:"14:10",title:"Balancing Legacy with Future-Forward Brands — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",note:"Marriott, Starbucks, Unilever Beauty on modernising brand equity without erasing it."},
+  {id:"tue_from_attention",d:"tue",dl:"Tuesday 23 June",t:"16:35",title:"From Attention to Loyalty: The Power of Cultural Relevance — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",note:"Kraft Heinz (The Kitchen), Uber on creator-led cultural relevance as a route to loyalty."},
+  {id:"tue_google_collective",d:"tue",dl:"Tuesday 23 June",t:"17:00",title:"Google YT Creator Collective",loc:"Google Beach",type:"offsite",rec:true,note:"Invite-only. Register via Google. Creator ecosystem networking and scouting."},
+  {id:"tue_delegate_connect",d:"tue",dl:"Tuesday 23 June",t:"17:00",title:"Cannes 2026 Daily Delegate Connect",loc:"Audi B, The Palais",type:"pg",note:"P&G daily team debrief."},
+  {id:"tue_awards",d:"tue",dl:"Tuesday 23 June",t:"19:00",title:"Tuesday Awards Ceremony",loc:"Lumiere Theatre, The Palais",type:"pg",note:"P&G delegate commitment."},
+
+  {id:"wed_wpp",d:"wed",dl:"Wednesday 24 June",t:"10:00",title:"WPP's 2026 Seminar — Cindy Rose, WPP CEO",loc:"Lumiere Theatre, The Palais",type:"palais",note:"WPP CEO on the state of the industry, AI and the future of agencies."},
+  {id:"wed_ig_selling",d:"wed",dl:"Wednesday 24 June",t:"10:00",title:"The Art of Selling on Instagram: Turning Attention into Revenue",loc:"Creators Stage, The Palais",type:"creator",rec:true,note:"Workshop on converting social attention into purchase. Framework for scroll-to-commerce content."},
+  {id:"wed_creator_speed",d:"wed",dl:"Wednesday 24 June",t:"10:30",title:"Creator Speed Dating: Brunch Edition — Dentsu Beach",loc:"Dentsu Beach House",type:"offsite",rec:true,note:"Structured 1:1s between brands and creators. Limited to senior brand marketers."},
+  {id:"wed_cmo_heineken",d:"wed",dl:"Wednesday 24 June",t:"10:30",title:"CMOs in the Spotlight: Heineken, Hinge, Sephora",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Three CMOs on distinctiveness, brand positioning and commerce in 2026."},
+  {id:"wed_unilever_fire",d:"wed",dl:"Wednesday 24 June",t:"11:15",title:"Who Carries the Fire? — Leandro Barreto, Unilever Global CMO",loc:"Debussy Theatre, The Palais",type:"palais",rec:true,note:"Unilever's global CMO on the tension between timeless brand building and the creator/AI shift."},
+  {id:"wed_eos_culture",d:"wed",dl:"Wednesday 24 June",t:"10:30",title:"From Shelf Staple to Cultural Resonance: Amplifying eos Body — Brand Innovators",loc:"Brand Innovators Showcase Stage",type:"bi",note:"eos and Shadow agency on building cultural resonance for a CPG brand without TV budgets."},
+  {id:"wed_lilly",d:"wed",dl:"Wednesday 24 June",t:"11:45",title:"Lilly: An Overnight Success 150 Years in the Making — Eli Lilly × W+K",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Eli Lilly CMO and Wieden+Kennedy on rebuilding brand trust and entering consumer culture."},
+  {id:"wed_analogue",d:"wed",dl:"Wednesday 24 June",t:"12:15",title:"The Analogue Revolution in the Age of AI — Polaroid",loc:"The Forum, Rotonde",type:"palais",note:"Polaroid's Creative Director on what AI cannot replicate and why analogue instincts matter."},
+  {id:"wed_media_innovation",d:"wed",dl:"Wednesday 24 June",t:"12:25",title:"2026 and Beyond: Media Innovation Outlook — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",note:"McDonald's, Newell Brands, Tripadvisor, Indeed on where media investment is moving."},
+  {id:"wed_commerce_closer",d:"wed",dl:"Wednesday 24 June",t:"12:45",title:"Creative Impact Unpacked: How Do We Bring Creativity Closer to Commerce?",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"Uber and WARC on closing the gap between brand content and purchase."},
+  {id:"wed_demis",d:"wed",dl:"Wednesday 24 June",t:"14:30",title:"The Future of Creativity with Demis Hassabis — Google DeepMind",loc:"Lumiere Theatre, The Palais",type:"palais",note:"Google DeepMind CEO on the frontier of AI and what it means for creativity."},
+  {id:"wed_creator_led",d:"wed",dl:"Wednesday 24 June",t:"12:00",title:"Creator-led Marketing: From Chaos to Catalyst — Kantar",loc:"Kantar Content Studio",type:"offsite",rec:true,note:"Kantar, Whalar and Heineken on what actually makes creator marketing work, including measurement frameworks."},
+  {id:"wed_later_yt",d:"wed",dl:"Wednesday 24 June",t:"15:00",title:"Later Lounge: YouTube Leadership Fireside",loc:"Later Lounge (between Carlton and Martinez)",type:"offsite",rec:true,note:"Register via Later Lounge. YouTube on creator-powered content strategy and brand partnership structures."},
+  {id:"wed_brand_signal",d:"wed",dl:"Wednesday 24 June",t:"15:00",title:"Brand Building in a Signal-Driven World — Snap, Mastercard, MLB",loc:"Brand Innovators Beach Stage",type:"bi",note:"Snap, Mastercard and MLB on how signals and social data are reshaping media decisions."},
+  {id:"wed_doordash_social",d:"wed",dl:"Wednesday 24 June",t:"14:45",title:"Stop Advertising, Start Entertaining: Social Content People Actually Want",loc:"Creators Stage, The Palais",type:"creator",note:"DoorDash on platform-native content that earns attention. Framework for social-first storytelling."},
+  {id:"wed_inhouse_debate",d:"wed",dl:"Wednesday 24 June",t:"16:45",title:"Debate: Inside Out — In-House or Agency?",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"I&CO, Squarespace, Edelman debate the in-house vs agency model. Relevant to studio decisions."},
+  {id:"wed_retail_media",d:"wed",dl:"Wednesday 24 June",t:"16:45",title:"Creativity over Clicks: Reclaiming Retail Media for Brand Building — Ipsos & Mars",loc:"The Forum, Rotonde",type:"palais",rec:true,conflict:"Likely sequential with OLAPLEX at same venue — confirm on-site",note:"Ipsos and Mars CMO Gulen Bengi on whether retail media builds brand equity or just harvests demand."},
+  {id:"wed_olaplex",d:"wed",dl:"Wednesday 24 June",t:"16:45",title:"OLAPLEX: Business Transformation, Not Just Brand Transformation",loc:"The Forum, Rotonde",type:"palais",rec:true,conflict:"Likely sequential with Retail Media — confirm which runs first",note:"OLAPLEX CEO on how a product brand became a category-defining platform."},
+  {id:"wed_creator_spark",d:"wed",dl:"Wednesday 24 June",t:"16:15",title:"Creator Spark — Curated Brand-Creator Matchmaking",loc:"AI & Tech Sandbox, Miramar Beach",type:"offsite",rec:true,note:"Invite-only matchmaking workshop. Curated meetings between senior brand marketers and creators."},
+  {id:"wed_tiktok_hh",d:"wed",dl:"Wednesday 24 June",t:"19:00",title:"TikTok Happy Hour — Later Lounge",loc:"Hotel Carlton",type:"offsite",rec:true,note:"Invite-only via Later. Creator ecosystem networking. Register via Later Lounge."},
+  {id:"wed_delegate_connect",d:"wed",dl:"Wednesday 24 June",t:"17:00",title:"Cannes 2026 Daily Delegate Connect",loc:"Audi B, The Palais",type:"pg",note:"P&G daily team debrief."},
+  {id:"wed_awards",d:"wed",dl:"Wednesday 24 June",t:"19:00",title:"Wednesday Awards Ceremony",loc:"Lumiere Theatre, The Palais",type:"pg",conflict:"May conflict with TikTok Happy Hour — confirm attendance requirements",note:"P&G delegate commitment."},
+
+  {id:"thu_fq_beach",d:"thu",dl:"Thursday 25 June",t:"10:00",title:"Start With Who Matters: The Future of Marketing Systems — FQ Beach",loc:"FQ Beach, Hotel Martinez",type:"offsite",note:"The Female Quotient beach session on AI-powered marketing systems and brand resonance."},
+  {id:"thu_cmo_kfc",d:"thu",dl:"Thursday 25 June",t:"10:30",title:"CMOs in the Spotlight: KFC, Mastercard",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Mastercard and KFC India CMOs on distinctiveness, brand building and effectiveness."},
+  {id:"thu_building_enduring",d:"thu",dl:"Thursday 25 June",t:"09:25",title:"Building Enduring Brands in an AI-Driven Economy — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",note:"eBay, Microsoft, Marriott, PepsiCo on brand building when AI reshapes every touchpoint."},
+  {id:"thu_unilever_bi",d:"thu",dl:"Thursday 25 June",t:"10:00",title:"Fireside: Leandro Barreto, Unilever Global CMO — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",rec:true,note:"Follow-up opportunity with Unilever CMO in a more intimate Brand Innovators format."},
+  {id:"thu_mars_scale",d:"thu",dl:"Thursday 25 June",t:"11:05",title:"Building Iconic Brands at Scale with Mars — Brand Innovators",loc:"Brand Innovators Beach Stage",type:"bi",rec:true,note:"Mars Pet Nutrition, Snacking and Food & Nutrition brand leadership on scaling brand with volume content."},
+  {id:"thu_hegarty",d:"thu",dl:"Thursday 25 June",t:"11:15",title:"Stop Working in Advertising. To Engage You Need to Entertain. — Sir John Hegarty",loc:"Debussy Theatre, The Palais",type:"palais",rec:true,note:"Solo keynote from BBH co-founder. The definitive practitioner case for entertainment as non-negotiable."},
+  {id:"thu_contagious",d:"thu",dl:"Thursday 25 June",t:"11:45",title:"How to Win in a Volatile World — Alex Jenkins, Contagious",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Contagious editorial director on creative strategies that win in uncertain conditions."},
+  {id:"thu_creator_marketer",d:"thu",dl:"Thursday 25 June",t:"12:30",title:"The Creator-Marketer Mixer — LIONS Creators Stage",loc:"Creators Stage, The Palais",type:"creator",rec:true,note:"90-minute structured direct conversation format between brands and creators."},
+  {id:"thu_rethink_video",d:"thu",dl:"Thursday 25 June",t:"14:00",title:"Rethinking Video Strategy for Brand Growth — Kantar & Amazon Ads",loc:"Kantar, 13 Rue des Serbes",type:"offsite",note:"Where brands are wasting video investment — duplication, weak orchestration, creative mismatch. 420+ EMEA studies."},
+  {id:"thu_creator_effectiveness",d:"thu",dl:"Thursday 25 June",t:"13:45",title:"The Creator Effectiveness Playbook — Andrew Tindall, System1 & WPP Media",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"Major new research: creator ads studied at scale across attention, emotion and brand recognition. Key data on creative variance."},
+  {id:"thu_brand_lore",d:"thu",dl:"Thursday 25 June",t:"14:30",title:"Building Brand Lore. Rethinking Fame for a Fragmented World. — KFC Spain",loc:"The Forum, Rotonde",type:"palais",rec:true,note:"KFC Spain CMO on building brand recognition across fragmented touchpoints without TV-scale budgets."},
+  {id:"thu_chipotle",d:"thu",dl:"Thursday 25 June",t:"15:15",title:"Creativity Has to Strike Back — Fernando Machado, Chipotle",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"Chipotle's Chief Brand Officer on fighting for creative quality inside a performance-first organisation."},
+  {id:"thu_scale_social",d:"thu",dl:"Thursday 25 June",t:"15:30",title:"Creative Impact Unpacked: How Do You Scale Brands in a Social-Led Era?",loc:"Creators Stage, The Palais",type:"creator",rec:true,conflict:"Overlaps with Chipotle (15:15) and Surprise (15:45) — different buildings",note:"WARC research on social and creator marketing's role, plus Mastercard on creators as commerce infrastructure."},
+  {id:"thu_surprise",d:"thu",dl:"Thursday 25 June",t:"15:45",title:"The Startling Power of Surprise — Adam Morgan & Jon Evans",loc:"The Forum, Rotonde",type:"palais",rec:true,note:"Authors of The Extraordinary Cost of Dull on how surprise and distinctiveness drive brand growth."},
+  {id:"thu_binet",d:"thu",dl:"Thursday 25 June",t:"16:00",title:"Go Big Or Just Keep Posting? The New Battle for Growth — Les Binet",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,conflict:"Starts 15 min after Surprise — leave The Forum at 15:55",note:"Les Binet presenting new IPA research on when scale investment beats consistent posting."},
+  {id:"thu_social_culture",d:"thu",dl:"Thursday 25 June",t:"15:00",title:"Social Was Media. Now It's Culture. — Havas Cafe",loc:"Havas Cafe, 45 Bd de la Croisette",type:"offsite",rec:true,note:"How creators, communities and platforms are reshaping influence and trust."},
+  {id:"thu_creator_economy",d:"thu",dl:"Thursday 25 June",t:"08:30",title:"Creator Economy: The Future of the Brand/Creator Relationship — RTL Beach",loc:"RTL Beach, C Beach",type:"offsite",note:"Breakfast session on the French creator economy and where influence is heading."},
+  {id:"thu_future_creator",d:"thu",dl:"Thursday 25 June",t:"12:00",title:"Future of Creator Marketing — AI & Tech Sandbox",loc:"Miramar Beach",type:"offsite",note:"Innovation at the intersection of influencer marketing and AI. Expedia CMO speaking."},
+  {id:"thu_creative_chemistry",d:"thu",dl:"Thursday 25 June",t:"17:00",title:"Creative Chemistry: When Creators and Brands Align",loc:"Hotel Martinez Beachfront",type:"offsite",note:"Creators and brand leaders on what makes partnerships work and what kills them."},
+  {id:"thu_delegate_debrief",d:"thu",dl:"Thursday 25 June",t:"15:00",title:"2026 Cannes Delegate Debrief",loc:"Audi B, The Palais",type:"pg",note:"P&G delegate debrief. All attendees."},
+  {id:"thu_awards",d:"thu",dl:"Thursday 25 June",t:"19:00",title:"Thursday Awards Ceremony",loc:"Lumiere Theatre, The Palais",type:"pg",note:"P&G delegate commitment."},
+
+  {id:"fri_commerce_jury",d:"fri",dl:"Friday 26 June",t:"10:30",title:"Inside the Jury Room: Creative Commerce Lions — Contagious",loc:"Basement Stage, The Palais",type:"palais",rec:true,note:"Jury president debrief on what won in Creative Commerce. Best synthesis session before travel."},
+  {id:"fri_cmo_visa",d:"fri",dl:"Friday 26 June",t:"11:00",title:"CMOs in the Spotlight: Visa, Diageo, Opella",loc:"Rotonde Stage, Rotonde",type:"palais",note:"Three CMOs with different relationships to brand vs performance."},
+  {id:"fri_creativity_jury",d:"fri",dl:"Friday 26 June",t:"11:30",title:"Inside the Jury Room: Creative Effectiveness Lions",loc:"Basement Stage, The Palais",type:"palais",note:"Jury presidents on what work proved commercial effectiveness — the most rigorous category."},
+  {id:"fri_cfos",d:"fri",dl:"Friday 26 June",t:"12:45",title:"Marketing Marketing to the CFO — Future Demand",loc:"The Terrace, The Palais",type:"palais",note:"James Hurman and former Telstra CMO on selling marketing investment to finance."},
+  {id:"fri_cannes_wrap",d:"fri",dl:"Friday 26 June",t:"14:00",title:"The Cannes Lions Wrap-Up Live",loc:"Debussy Theatre, The Palais",type:"palais",note:"LIONS editors synthesise the week's biggest themes and what the work says about the industry."},
+  {id:"fri_chipotle",d:"fri",dl:"Friday 26 June",t:"15:15",title:"Creativity Has to Strike Back — Fernando Machado, Chipotle",loc:"Rotonde Stage, Rotonde",type:"palais",rec:true,note:"If you missed Thursday, Machado on fighting for creative quality inside performance-obsessed organisations."},
+  {id:"fri_awards",d:"fri",dl:"Friday 26 June",t:"19:00",title:"Friday Awards Ceremony",loc:"Lumiere Theatre, The Palais",type:"pg",note:"P&G delegate commitment."},
+];
+
+const TYPE_COLOR = {pg:"b-pg",palais:"b-palais",offsite:"b-offsite",creator:"b-creator",bi:"b-bi"};
+const TYPE_LABEL = {pg:"P&G",palais:"Palais",offsite:"Off-site",creator:"Creator stage",bi:"Brand Innovators"};
+
+// ============================================================
+// STATE
+// ============================================================
+let votes = {};
+let myVotes = {};
+let dFilter = "all", tFilter = "all", query = "";
+let ready = false;
+
+// ============================================================
+// JSONBIN API
+// ============================================================
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById("sync-dot");
+  const label = document.getElementById("sync-label");
+  dot.className = "sync-dot " + state;
+  label.textContent = msg;
+}
+
+async function loadVotes() {
+  try {
+    setSyncStatus("loading", "Loading votes...");
+    const res = await fetch(`${BIN_URL}/latest`, {
+      headers: { "X-Master-Key": MASTER_KEY }
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    votes = data.record?.votes || {};
+    ready = true;
+    setSyncStatus("ok", "Live — votes synced");
+    loadMyVotesFromStorage();
+  } catch(e) {
+    setSyncStatus("err", "Could not load votes");
+    showError("Could not connect. Check your internet connection. Error: " + e.message);
+  }
+}
+
+function loadMyVotesFromStorage() {
+  try {
+    const stored = localStorage.getItem("cannes26_my_votes");
+    if (stored) myVotes = JSON.parse(stored);
+  } catch(e) { myVotes = {}; }
+}
+
+function saveMyVotesLocally() {
+  try { localStorage.setItem("cannes26_my_votes", JSON.stringify(myVotes)); } catch(e) {}
+}
+
+async function toggleVote(eventId) {
+  if (!ready) { showError("Still loading — please wait a moment and try again."); return; }
+
+  const btn = document.querySelector(`[data-vote="${eventId}"]`);
+  if (btn) btn.disabled = true;
+
+  const isVoted = !!myVotes[eventId];
+  const current = votes[eventId] || 0;
+
+  if (isVoted) {
+    votes[eventId] = Math.max(0, current - 1);
+    delete myVotes[eventId];
+  } else {
+    votes[eventId] = current + 1;
+    myVotes[eventId] = true;
+  }
+
+  saveMyVotesLocally();
+  renderStats();
+  renderList();
+
+  try {
+    setSyncStatus("loading", "Saving...");
+    const res = await fetch(BIN_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
+      body: JSON.stringify({ votes })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setSyncStatus("ok", "Saved");
+    setTimeout(() => setSyncStatus("ok", "Live — votes synced"), 1500);
+  } catch(e) {
+    setSyncStatus("err", "Save failed — vote may not persist");
+    showError("Could not save vote to server. Error: " + e.message);
+  }
+
+  if (btn) btn.disabled = false;
+}
+
+function showError(msg) {
+  const bar = document.getElementById("error-bar");
+  bar.textContent = msg;
+  bar.classList.add("show");
+  setTimeout(() => bar.classList.remove("show"), 8000);
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function getCount(id) { return votes[id] || 0; }
+
+function renderStats() {
+  const total = EVENTS.length;
+  const tv = Object.values(votes).reduce((a, b) => a + (b.count || 0), 0);
+  const mine = Object.keys(myVotes).length;
+  let top = null, tc = 0;
+  EVENTS.forEach(e => { if (getCount(e.id) > tc) { tc = getCount(e.id); top = e; } });
+  document.getElementById("stat-votes").textContent = tv;
+  document.getElementById("stat-mine").textContent = mine;
+  document.getElementById("stat-top").textContent = top && tc > 0 ? `${tc} — ${top.title.substring(0, 24)}…` : "None yet";
+  document.querySelector(".stats").children[0].querySelector(".stat-n").textContent = total;
+}
+
+function filtered() {
+  return EVENTS.filter(e => {
+    if (dFilter !== "all" && e.d !== dFilter) return false;
+    if (tFilter === "pg" && e.type !== "pg") return false;
+    if (tFilter === "palais" && e.type !== "palais") return false;
+    if (tFilter === "offsite" && e.type !== "offsite") return false;
+    if (tFilter === "creator" && e.type !== "creator") return false;
+    if (tFilter === "bi" && e.type !== "bi") return false;
+    if (tFilter === "rec" && !e.rec) return false;
+    if (query) {
+      const q = query.toLowerCase();
+      return e.title.toLowerCase().includes(q) || e.loc.toLowerCase().includes(q) || (e.note || "").toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderList() {
+  const ev = filtered();
+  const container = document.getElementById("list");
+  if (!ev.length) { container.innerHTML = "<div class='empty'>No events match this filter.</div>"; return; }
+
+  const byDay = {};
+  ev.forEach(e => { if (!byDay[e.dl]) byDay[e.dl] = []; byDay[e.dl].push(e); });
+
+  let html = "";
+  Object.entries(byDay).forEach(([dl, events]) => {
+    html += `<div class="day-grp"><div class="day-hdr">${dl}</div>`;
+    events.forEach(e => {
+      const cnt = getCount(e.id);
+      const voted = !!myVotes[e.id];
+      const tb = `<span class="badge ${TYPE_COLOR[e.type] || 'b-palais'}">${TYPE_LABEL[e.type] || e.type}</span>`;
+      const rb = e.rec ? `<span class="badge b-rec">&#9733; recommended</span>` : "";
+      const cb = e.conflict ? `<span class="badge b-conflict">conflict</span>` : "";
+      const noteHtml = e.note ? `<div class="enote">${e.note}</div>` : "";
+      const conflictHtml = e.conflict ? `<div class="econflict">&#9888; ${e.conflict}</div>` : "";
+      const regHtml = (e.type === "offsite") ? `<div class="reg">Register externally</div>` : "";
+      html += `<div class="ecard${e.rec ? " rec" : ""}${e.conflict ? " conflict" : ""}">
+        <div>
+          <div class="emeta"><span class="etime">${e.t}</span>${tb}${rb}${cb}</div>
+          <div class="etitle">${e.title}</div>
+          <div class="eloc">&#128205; ${e.loc}</div>
+          ${noteHtml}${conflictHtml}
+        </div>
+        <div class="va">
+          <button class="vbtn${voted ? " v" : ""}" data-vote="${e.id}" onclick="toggleVote('${e.id}')" aria-label="${voted ? "Lower" : "Raise"} hand for ${e.title.replace(/'/g, "\\'")}">
+            ${voted ? "&#9995;" : "&#9757;"} <span class="vc">${cnt}</span>
+          </button>
+          ${regHtml}
+        </div>
+      </div>`;
+    });
+    html += "</div>";
+  });
+  container.innerHTML = html;
+}
+
+// ============================================================
+// EVENT LISTENERS
+// ============================================================
+document.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-d]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); dFilter = b.dataset.d; renderList();
+}));
+document.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-t]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); tFilter = b.dataset.t; renderList();
+}));
+document.getElementById("search").addEventListener("input", e => { query = e.target.value; renderList(); });
+
+// ============================================================
+// INIT
+// ============================================================
+(async () => {
+  renderStats();
+  renderList();
+  await loadVotes();
+  renderStats();
+  renderList();
+})();
+</script>
+</body>
+</html>
